@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灌漿配比與數量計算 | Grouting Mix & Volume Calculation</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .note{font-size:11.5px;color:#999;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid,.row2{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="gtd">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>灌漿配比與數量計算</h1>
+  <span>錨栓/地錨鑽孔灌漿配比 · 水泥漿材料需求量估算</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="GTD-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('gtd-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-gtd-r" onclick="switchMobTab('gtd-r',this)">📊 計算結果</button>
+</div>
+<div class="grid">
+  <div class="card mob-active" data-tab="gtd-in">
+    <h2>輸入參數</h2>
+    <div class="sec">鑽孔與配比條件</div>
+    <div class="row2">
+      <div><label>鑽孔直徑 D (m)</label><input id="gtd-D" type="number" value="0.15" step="0.01" min="0"></div>
+      <div><label>鑽孔長度 L (m)</label><input id="gtd-L" type="number" value="12" step="0.1" min="0"></div>
+    </div>
+    <div class="row2">
+      <div><label>損耗係數 lossFactor</label><input id="gtd-lossFactor" type="number" value="1.2" step="0.01" min="1"></div>
+      <div><label>水灰比 W/C（重量比）</label><input id="gtd-wcRatio" type="number" value="0.45" step="0.01" min="0"></div>
+    </div>
+    <div class="row2">
+      <div><label>水泥比重 Gc</label><input id="gtd-Gc" type="number" value="3.15" step="0.01" min="0"></div>
+      <div><label>水泥每包重量 bagSize (kg)</label><input id="gtd-bagSize" type="number" value="50" step="1" min="0"></div>
+    </div>
+    <button class="calc-btn" onclick="calcGTD()">計算灌漿配比與數量</button>
+    <div class="note">本工具僅適用純水泥漿（水泥+水，不含砂/骨材）之配比計算，常用於錨栓、地錨、微型樁等鑽孔灌漿。損耗係數應依地質條件（如破碎帶、地下水位）及施工經驗調整，裂隙發達地層或地下水位以下灌漿，實際損耗可能遠高於20%。水灰比影響漿液強度與流動性，應依設計強度需求及廠商配比建議選用，過高水灰比會降低漿體強度。</div>
+  </div>
+  <div class="card" data-tab="gtd-r">
+    <h2>計算結果</h2>
+    <div id="gtd-result"><p style="color:#888">尚未計算</p></div>
+    <details class="proc" id="gtd-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="gtd-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('灌漿配比與數量計算書'); }); }
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function f2(x){return x.toFixed(2);}
+function f3(x){return x.toFixed(3);}
+function f6(x){return x.toFixed(6);}
+
+function calculateGroutMix(inputs){
+  var rawVol = Math.PI / 4 * Math.pow(inputs.D, 2) * inputs.L;
+  var Vgrout = rawVol * inputs.lossFactor;
+  var Wc = Vgrout / (1 / (inputs.Gc * 1000) + inputs.wcRatio / 1000);
+  var Ww = inputs.wcRatio * Wc;
+  var totalWeight = Wc + Ww;
+  var bags = Math.ceil(Wc / inputs.bagSize);
+
+  return {
+    rawVol: rawVol,
+    Vgrout: Vgrout,
+    Wc: Wc,
+    Ww: Ww,
+    totalWeight: totalWeight,
+    bags: bags
+  };
+}
+
+function calcGTD(){
+  var inputs = {
+    D: v('gtd-D'),
+    L: v('gtd-L'),
+    lossFactor: v('gtd-lossFactor'),
+    wcRatio: v('gtd-wcRatio'),
+    Gc: v('gtd-Gc'),
+    bagSize: v('gtd-bagSize')
+  };
+
+  if(inputs.D <= 0 || inputs.L <= 0 || inputs.lossFactor <= 0 || inputs.wcRatio < 0 || inputs.Gc <= 0 || inputs.bagSize <= 0){
+    document.getElementById('gtd-result').innerHTML = '<p style="color:#c0392b;font-weight:700;">輸入值須為有效正數，且水灰比不得小於 0。</p>';
+    document.getElementById('gtd-proc').style.display = 'none';
+    return;
+  }
+
+  var r = calculateGroutMix(inputs);
+  var bagLabel = '水泥包數（每包 ' + f2(inputs.bagSize) + ' kg，無條件進位）';
+
+  document.getElementById('gtd-result').innerHTML =
+    '<table><tr><th>項目</th><th>數值</th></tr>'+
+    '<tr><td>原始鑽孔體積 rawVol</td><td>'+f6(r.rawVol)+' m³</td></tr>'+
+    '<tr><td>設計灌漿體積 Vgrout</td><td>'+f6(r.Vgrout)+' m³</td></tr>'+
+    '<tr><td>水泥重量 Wc</td><td>'+f3(r.Wc)+' kg</td></tr>'+
+    '<tr><td>用水重量 Ww</td><td>'+f3(r.Ww)+' kg</td></tr>'+
+    '<tr><td>漿液總重量 totalWeight</td><td>'+f3(r.totalWeight)+' kg</td></tr>'+
+    '<tr><td>'+bagLabel+'</td><td>'+r.bags+' 包</td></tr>'+
+    '</table>';
+
+  var p = '';
+  p += '【灌漿配比與數量計算過程】\n\n';
+  p += '一、輸入條件\n';
+  p += '  鑽孔直徑 D = ' + f3(inputs.D) + ' m\n';
+  p += '  鑽孔長度 L = ' + f3(inputs.L) + ' m\n';
+  p += '  損耗係數 lossFactor = ' + f3(inputs.lossFactor) + '\n';
+  p += '  水灰比 W/C = ' + f3(inputs.wcRatio) + '\n';
+  p += '  水泥比重 Gc = ' + f3(inputs.Gc) + '\n';
+  p += '  水泥每包重量 bagSize = ' + f2(inputs.bagSize) + ' kg\n\n';
+  p += '二、原始鑽孔體積\n';
+  p += '  rawVol = π/4 × D² × L\n';
+  p += '         = π/4 × ' + f3(inputs.D) + '² × ' + f3(inputs.L) + '\n';
+  p += '         = ' + r.rawVol + ' m³\n\n';
+  p += '三、設計灌漿體積（含損耗）\n';
+  p += '  Vgrout = rawVol × lossFactor\n';
+  p += '         = ' + r.rawVol + ' × ' + f3(inputs.lossFactor) + '\n';
+  p += '         = ' + r.Vgrout + ' m³\n\n';
+  p += '四、水泥重量\n';
+  p += '  Vgrout = Wc/(Gc×1000) + Ww/1000，且 Ww = (W/C) × Wc\n';
+  p += '  故 Wc = Vgrout / (1/(Gc×1000) + (W/C)/1000)\n';
+  p += '       = ' + r.Vgrout + ' / (1/(' + f3(inputs.Gc) + '×1000) + ' + f3(inputs.wcRatio) + '/1000)\n';
+  p += '       = ' + r.Wc + ' kg\n\n';
+  p += '五、用水重量\n';
+  p += '  Ww = (W/C) × Wc\n';
+  p += '     = ' + f3(inputs.wcRatio) + ' × ' + r.Wc + '\n';
+  p += '     = ' + r.Ww + ' kg\n\n';
+  p += '六、漿液總重量\n';
+  p += '  totalWeight = Wc + Ww\n';
+  p += '              = ' + r.Wc + ' + ' + r.Ww + '\n';
+  p += '              = ' + r.totalWeight + ' kg\n\n';
+  p += '七、水泥包數\n';
+  p += '  bags = ceil(Wc / bagSize)\n';
+  p += '       = ceil(' + r.Wc + ' / ' + f2(inputs.bagSize) + ')\n';
+  p += '       = ' + r.bags + ' 包\n\n';
+  p += '八、設計說明\n';
+  p += '  本計算以純水泥漿（水泥+水）為前提，未含砂、飛灰、爐石粉或其他摻料。\n';
+  p += '  若地層破碎、裂隙發達或地下水位較高，應提高損耗係數並配合現地試灌結果修正。\n';
+  document.getElementById('gtd-proc-text').textContent = p;
+  document.getElementById('gtd-proc').style.display = '';
+
+  if(window.innerWidth < 768){
+    var b = document.getElementById('mobTab-gtd-r');
+    if(b) switchMobTab('gtd-r', b);
+  }
+}
+
+calcGTD();
+</script>
+<script>
+window.jrhDocMeta = {
+  doc: '灌漿配比與數量計算書',
+  codes: [
+    '水泥漿配比設計（Cement Grout Mix Design）— 錨栓/地錨/微型樁鑽孔灌漿常用法'
+  ],
+  notes: [
+    '本工具僅適用純水泥漿配比，若配比含砂或其他摻料（如飛灰、爐石粉），體積計算需另行修正',
+    '損耗係數為經驗值，應依地質條件（破碎帶、地下水位、鑽孔品質）及當地施工經驗調整，不可一概採用預設值',
+    '水灰比影響漿液強度與流動性，應依設計強度需求及廠商配比建議選用',
+    '本計算書應經大地工程技師或專業技師確認後，作為材料採購及施工數量估算參考。'
+  ]
+};
+</script>
+</body>
+</html>
